@@ -37,7 +37,7 @@ public class ContactService : IContactService
     {
         string name = request.Name.Trim();
         string phoneNumber = request.PhoneNumber.Trim();
-        string? email = request.Email?.Trim().ToLowerInvariant() ?? string.Empty;
+        string email = request.Email?.Trim().ToLowerInvariant() ?? string.Empty;
 
         if (string.IsNullOrWhiteSpace(name))
         {
@@ -85,7 +85,7 @@ public class ContactService : IContactService
     {
         string name = request.Name.Trim();
         string phoneNumber = request.PhoneNumber.Trim();
-        string? email = request.Email?.Trim().ToLowerInvariant() ?? string.Empty;
+        string email = request.Email?.Trim().ToLowerInvariant() ?? string.Empty;
 
         if (string.IsNullOrWhiteSpace(name))
         {
