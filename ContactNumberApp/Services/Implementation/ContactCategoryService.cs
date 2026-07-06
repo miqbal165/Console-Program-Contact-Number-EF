@@ -7,13 +7,17 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ContactNumberApp.Services.Implementation;
 
-public class ContactCategoryService(IDbContextFactory<AppDbContext> contextFactory) : IContactCategoryService
+public class ContactCategoryService : IContactCategoryService
 {
+    private readonly AppDbContext _db;
+
+    public ContactCategoryService(AppDbContext db)
+    {
+        _db = db;
+    }
     public async Task<IReadOnlyList<ContactCategory>> GetAllAsync()
     {
-        await using AppDbContext dbContext = await contextFactory.CreateDbContextAsync();
-
-        return await dbContext.ContactCategories
+        return await _db.ContactCategories
             .AsNoTracking()
             .Include(category => category.Contacts)
             .OrderBy(category => category.Name)
@@ -22,9 +26,7 @@ public class ContactCategoryService(IDbContextFactory<AppDbContext> contextFacto
 
     public async Task<ContactCategory?> GetByIdAsync(int id)
     {
-        await using AppDbContext dbContext = await contextFactory.CreateDbContextAsync();
-
-        return await dbContext.ContactCategories
+        return await _db.ContactCategories
             .AsNoTracking()
             .FirstOrDefaultAsync(category => category.Id == id);
     }
@@ -38,11 +40,8 @@ public class ContactCategoryService(IDbContextFactory<AppDbContext> contextFacto
             return ServiceResult.Failure("Nama kategori tidak boleh kosong.");
         }
 
-        await using AppDbContext dbContext =
-            await contextFactory.CreateDbContextAsync();
-
         bool categoryExists =
-            await dbContext.ContactCategories.AnyAsync(
+            await _db.ContactCategories.AnyAsync(
                 category =>
                     category.Name.ToLower() == name.ToLower());
 
@@ -56,8 +55,8 @@ public class ContactCategoryService(IDbContextFactory<AppDbContext> contextFacto
             Name = name
         };
 
-        dbContext.ContactCategories.Add(category);
-        await dbContext.SaveChangesAsync();
+        _db.ContactCategories.Add(category);
+        await _db.SaveChangesAsync();
 
         return ServiceResult.Success("Kategori berhasil ditambahkan.");
     }
@@ -70,10 +69,8 @@ public class ContactCategoryService(IDbContextFactory<AppDbContext> contextFacto
         {
             return ServiceResult.Failure("Nama kategori tidak boleh kosong.");
         }
-
-        await using AppDbContext dbContext = await contextFactory.CreateDbContextAsync();
-
-        ContactCategory? category = await dbContext.ContactCategories.FindAsync(id);
+        
+        ContactCategory? category = await _db.ContactCategories.FindAsync(id);
 
         if (category is null)
         {
@@ -81,7 +78,7 @@ public class ContactCategoryService(IDbContextFactory<AppDbContext> contextFacto
         }
 
         bool categoryNameExists =
-            await dbContext.ContactCategories.AnyAsync(
+            await _db.ContactCategories.AnyAsync(
                 otherCategory =>
                     otherCategory.Name.ToLower() == name.ToLower() &&
                     otherCategory.Id != id);
@@ -93,18 +90,15 @@ public class ContactCategoryService(IDbContextFactory<AppDbContext> contextFacto
 
         category.Name = name;
 
-        await dbContext.SaveChangesAsync();
+        await _db.SaveChangesAsync();
 
         return ServiceResult.Success("Kategori berhasil diperbarui.");
     }
 
     public async Task<ServiceResult> DeleteAsync(int id)
     {
-        await using AppDbContext dbContext =
-            await contextFactory.CreateDbContextAsync();
-
         ContactCategory? category =
-            await dbContext.ContactCategories.FindAsync(id);
+            await _db.ContactCategories.FindAsync(id);
 
         if (category is null)
         {
@@ -112,7 +106,7 @@ public class ContactCategoryService(IDbContextFactory<AppDbContext> contextFacto
         }
 
         bool categoryIsUsed =
-            await dbContext.Contacts.AnyAsync(
+            await _db.Contacts.AnyAsync(
                 contact =>
                     contact.ContactCategoryId == id);
 
@@ -121,8 +115,8 @@ public class ContactCategoryService(IDbContextFactory<AppDbContext> contextFacto
             return ServiceResult.Failure("Kategori tidak dapat dihapus karena masih digunakan oleh contact.");
         }
 
-        dbContext.ContactCategories.Remove(category);
-        await dbContext.SaveChangesAsync();
+        _db.ContactCategories.Remove(category);
+        await _db.SaveChangesAsync();
 
         return ServiceResult.Success("Kategori berhasil dihapus.");
     }

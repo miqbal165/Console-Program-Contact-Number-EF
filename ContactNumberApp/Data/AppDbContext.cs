@@ -9,11 +9,9 @@ public sealed class AppDbContext(
 {
     public DbSet<Contact> Contacts => Set<Contact>();
 
-    public DbSet<ContactCategory> ContactCategories =>
-        Set<ContactCategory>();
+    public DbSet<ContactCategory> ContactCategories => Set<ContactCategory>();
 
-    protected override void OnModelCreating(
-        ModelBuilder modelBuilder)
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         ConfigureContactCategory(modelBuilder);
         ConfigureContact(modelBuilder);

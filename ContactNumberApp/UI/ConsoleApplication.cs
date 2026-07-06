@@ -83,6 +83,7 @@ public sealed class ConsoleApplication(
         Console.WriteLine("6. Tampilkan kategori");
         Console.WriteLine("7. Update kategori");
         Console.WriteLine("8. Hapus kategori");
+        Console.WriteLine("0. Keluar");
         Console.WriteLine("================================");
     }
 

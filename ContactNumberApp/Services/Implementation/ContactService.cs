@@ -7,13 +7,18 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ContactNumberApp.Services.Implementation;
 
-public class ContactService(IDbContextFactory<AppDbContext> contextFactory) : IContactService
+public class ContactService : IContactService
 {
+    private readonly AppDbContext _db;
+
+    public ContactService(AppDbContext db)
+    {
+        _db = db;
+    }
+    
     public async Task<IReadOnlyList<Contact>> GetAllAsync()
     {
-        await using AppDbContext dbContext = await contextFactory.CreateDbContextAsync();
-
-        return await dbContext.Contacts
+        return await _db.Contacts
             .AsNoTracking()
             .Include(contact => contact.ContactCategory)
             .OrderBy(contact => contact.Name)
@@ -22,9 +27,7 @@ public class ContactService(IDbContextFactory<AppDbContext> contextFactory) : IC
 
     public async Task<Contact?> GetByIdAsync(int id)
     {
-        await using AppDbContext dbContext = await contextFactory.CreateDbContextAsync();
-
-        return await dbContext.Contacts
+        return await _db.Contacts
             .AsNoTracking()
             .Include(contact => contact.ContactCategory)
             .FirstOrDefaultAsync(contact => contact.Id == id);
@@ -45,10 +48,8 @@ public class ContactService(IDbContextFactory<AppDbContext> contextFactory) : IC
         {
             return ServiceResult.Failure("Nomor telepon tidak boleh kosong");
         }
-        
-        await using AppDbContext dbContext = await contextFactory.CreateDbContextAsync();
-
-        bool categoryExists = await dbContext.ContactCategories.AnyAsync(
+    
+        bool categoryExists = await _db.ContactCategories.AnyAsync(
             category => category.Id == request.ContactCategoryId
         );
 
@@ -57,7 +58,7 @@ public class ContactService(IDbContextFactory<AppDbContext> contextFactory) : IC
             return ServiceResult.Failure("Category tidak ada");
         }
 
-        bool phoneNumberExists = await dbContext.Contacts.AnyAsync(
+        bool phoneNumberExists = await _db.Contacts.AnyAsync(
                 category => category.PhoneNumber == request.PhoneNumber
             );
 
@@ -74,8 +75,8 @@ public class ContactService(IDbContextFactory<AppDbContext> contextFactory) : IC
             ContactCategoryId = request.ContactCategoryId
         };
         
-        dbContext.Contacts.Add(contact);
-        await dbContext.SaveChangesAsync();
+        _db.Contacts.Add(contact);
+        await _db.SaveChangesAsync();
         
         return ServiceResult.Success("Berhasil membuat contact");
     }
@@ -95,17 +96,15 @@ public class ContactService(IDbContextFactory<AppDbContext> contextFactory) : IC
         {
             return ServiceResult.Failure("Nomor telepon tidak boleh kosong");
         }
-
-        await using AppDbContext dbContext = await contextFactory.CreateDbContextAsync();
-
-        Contact? contact = await dbContext.Contacts.FindAsync(id);
+        
+        Contact? contact = await _db.Contacts.FindAsync(id);
 
         if (contact is null)
         {
             return ServiceResult.Failure("Contact tidak ditemukan");
         }
         
-        bool categoryExists = await dbContext.ContactCategories.AnyAsync(
+        bool categoryExists = await _db.ContactCategories.AnyAsync(
             category => category.Id == request.ContactCategoryId
             );
 
@@ -114,7 +113,7 @@ public class ContactService(IDbContextFactory<AppDbContext> contextFactory) : IC
             return ServiceResult.Failure("Category tidak ada");
         }
         
-        bool phoneNumberExists = await dbContext.Contacts.AnyAsync(
+        bool phoneNumberExists = await _db.Contacts.AnyAsync(
             otherContact => otherContact.PhoneNumber == phoneNumber 
                             && otherContact.Id != id);
 
@@ -128,24 +127,23 @@ public class ContactService(IDbContextFactory<AppDbContext> contextFactory) : IC
         contact.Email = email;
         contact.ContactCategoryId = request.ContactCategoryId;
         
-        await dbContext.SaveChangesAsync();
+        await _db.SaveChangesAsync();
 
         return ServiceResult.Success("Berhasil mengubah contact");
     }
 
     public async Task<ServiceResult> DeleteAsync(int id)
     {
-        await using AppDbContext dbContext = await contextFactory.CreateDbContextAsync();
 
-        Contact? contact = await dbContext.Contacts.FindAsync(id);
+        Contact? contact = await _db.Contacts.FindAsync(id);
 
         if (contact is null)
         {
             return ServiceResult.Failure("Contact tidak ditemukan");
         }
 
-        dbContext.Contacts.Remove(contact);
-        await dbContext.SaveChangesAsync();
+        _db.Contacts.Remove(contact);
+        await _db.SaveChangesAsync();
 
         return ServiceResult.Success("Berhasil menghapus contact");
     }
