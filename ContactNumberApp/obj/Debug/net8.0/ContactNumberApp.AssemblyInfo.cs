@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("ContactNumberApp")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+558fac646bfa1e8ae1beab6c428c94deddf9a059")]
 [assembly: System.Reflection.AssemblyProductAttribute("ContactNumberApp")]
 [assembly: System.Reflection.AssemblyTitleAttribute("ContactNumberApp")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

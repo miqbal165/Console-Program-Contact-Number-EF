@@ -38,12 +38,12 @@ public class ContactService(IDbContextFactory<AppDbContext> contextFactory) : IC
 
         if (string.IsNullOrWhiteSpace(name))
         {
-            return ServiceResult.Failure("Name is not empty");
+            return ServiceResult.Failure("Nama tidak boleh kosong");
         }
 
         if (string.IsNullOrWhiteSpace(phoneNumber))
         {
-            return ServiceResult.Failure("Phone number is not empty");
+            return ServiceResult.Failure("Nomor telepon tidak boleh kosong");
         }
         
         await using AppDbContext dbContext = await contextFactory.CreateDbContextAsync();
@@ -54,7 +54,7 @@ public class ContactService(IDbContextFactory<AppDbContext> contextFactory) : IC
 
         if (!categoryExists)
         {
-            return ServiceResult.Failure("Category does not exist");
+            return ServiceResult.Failure("Category tidak ada");
         }
 
         bool phoneNumberExists = await dbContext.Contacts.AnyAsync(
@@ -63,7 +63,7 @@ public class ContactService(IDbContextFactory<AppDbContext> contextFactory) : IC
 
         if (phoneNumberExists)
         {
-            return ServiceResult.Failure("Phone number already exists");
+            return ServiceResult.Failure("Nomor telepon sudah ada");
         }
 
         Contact contact = new Contact
@@ -77,10 +77,10 @@ public class ContactService(IDbContextFactory<AppDbContext> contextFactory) : IC
         dbContext.Contacts.Add(contact);
         await dbContext.SaveChangesAsync();
         
-        return ServiceResult.Success("Successfully created a new contact");
+        return ServiceResult.Success("Berhasil membuat contact");
     }
 
-    public async Task<ServiceResult> UpdateAsync(int id, CreateContactRequest request)
+    public async Task<ServiceResult> UpdateAsync(int id, UpdateContactRequest request)
     {
         string name = request.Name.Trim();
         string phoneNumber = request.PhoneNumber.Trim();
@@ -88,12 +88,12 @@ public class ContactService(IDbContextFactory<AppDbContext> contextFactory) : IC
 
         if (string.IsNullOrWhiteSpace(name))
         {
-            return ServiceResult.Failure("Name is not empty");
+            return ServiceResult.Failure("Name tidak boleh kosong");
         }
 
         if (string.IsNullOrWhiteSpace(phoneNumber))
         {
-            return ServiceResult.Failure("Phone number is not empty");
+            return ServiceResult.Failure("Nomor telepon tidak boleh kosong");
         }
 
         await using AppDbContext dbContext = await contextFactory.CreateDbContextAsync();
@@ -102,7 +102,7 @@ public class ContactService(IDbContextFactory<AppDbContext> contextFactory) : IC
 
         if (contact is null)
         {
-            return ServiceResult.Failure("Contact does not exist");
+            return ServiceResult.Failure("Contact tidak ditemukan");
         }
         
         bool categoryExists = await dbContext.ContactCategories.AnyAsync(
@@ -111,7 +111,7 @@ public class ContactService(IDbContextFactory<AppDbContext> contextFactory) : IC
 
         if (!categoryExists)
         {
-            return ServiceResult.Failure("Category does not exist");
+            return ServiceResult.Failure("Category tidak ada");
         }
         
         bool phoneNumberExists = await dbContext.Contacts.AnyAsync(
@@ -120,7 +120,7 @@ public class ContactService(IDbContextFactory<AppDbContext> contextFactory) : IC
 
         if (phoneNumberExists)
         {
-            return ServiceResult.Failure("Phone number already exists");
+            return ServiceResult.Failure("Nomor telepon sudah ada");
         }
         
         contact.Name = name;
@@ -130,7 +130,7 @@ public class ContactService(IDbContextFactory<AppDbContext> contextFactory) : IC
         
         await dbContext.SaveChangesAsync();
 
-        return ServiceResult.Success("Successfully updated a contact");
+        return ServiceResult.Success("Berhasil mengubah contact");
     }
 
     public async Task<ServiceResult> DeleteAsync(int id)
@@ -141,12 +141,12 @@ public class ContactService(IDbContextFactory<AppDbContext> contextFactory) : IC
 
         if (contact is null)
         {
-            return ServiceResult.Failure("Contact does not exist");
+            return ServiceResult.Failure("Contact tidak ditemukan");
         }
 
         dbContext.Contacts.Remove(contact);
         await dbContext.SaveChangesAsync();
 
-        return ServiceResult.Success("Successfully deleted a contact");
+        return ServiceResult.Success("Berhasil menghapus contact");
     }
 }
